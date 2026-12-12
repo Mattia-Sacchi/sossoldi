@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../ui/extensions.dart';
 import '../../ui/widgets/line_chart.dart';
 import '../../model/transaction.dart';
@@ -81,6 +82,7 @@ class _GraphsPageState extends ConsumerState<GraphsPage> {
     final transferColor = TransactionType.transfer.toColor(
       brightness: Theme.of(context).brightness,
     );
+    var l10n = AppLocalizations.of(context)!;
 
     return ListView(
       children: [
@@ -98,7 +100,7 @@ class _GraphsPageState extends ConsumerState<GraphsPage> {
                     Row(
                       children: [
                         Text(
-                          "Available liquidity",
+                          l10n.availableLiquidity,
                           style: Theme.of(context).textTheme.titleLarge
                               ?.copyWith(
                                 color: Theme.of(context).colorScheme.primary,
@@ -184,7 +186,7 @@ class _GraphsPageState extends ConsumerState<GraphsPage> {
                     tooltipLabel: (x) => liquidityTooltipLabel(series, x),
                   ),
             loading: () => const SizedBox(),
-            error: (error, stack) => Text('Error: $error'),
+            error: (error, stack) => Text(l10n.errorOccurred(error)),
           ),
         ],
         const SizedBox(height: Sizes.xl),
