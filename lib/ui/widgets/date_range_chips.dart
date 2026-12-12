@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../device.dart';
 
 class DateRangeChips extends StatelessWidget {
@@ -78,10 +79,11 @@ class DateRangeChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Row(
       children: [
-        _chip(context, label: "From", date: from, isFrom: true),
-        _chip(context, label: "To", date: to, isFrom: false),
+        _chip(context, label: l10n.dateRangeFrom, date: from, isFrom: true),
+        _chip(context, label: l10n.dateRangeTo, date: to, isFrom: false),
       ],
     );
   }

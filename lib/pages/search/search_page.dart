@@ -184,7 +184,7 @@ class _SearchPage extends ConsumerState<SearchPage> {
               ),
             ),
             const SizedBox(height: Sizes.md),
-            Text("DATE", style: Theme.of(context).textTheme.bodySmall),
+            Text(l10n.searchDate, style: Theme.of(context).textTheme.bodySmall),
             SizedBox(
               height: 60,
               child: DateRangeChips(

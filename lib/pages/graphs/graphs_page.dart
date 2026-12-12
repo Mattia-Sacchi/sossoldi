@@ -38,6 +38,7 @@ int liquidityLabelStep(LiquiditySeries series) =>
     max(1, ((series.length - 1) / 5).ceil());
 
 String liquidityAxisLabel(
+  AppLocalizations l10n,
   LiquiditySeries series,
   LiquidityPeriod period,
   int x,
@@ -47,7 +48,7 @@ String liquidityAxisLabel(
     case LiquidityPeriod.year:
       return date.day == 1 ? DateFormat.MMM().format(date) : '';
     case LiquidityPeriod.month:
-      return x % 7 == 0 ? 'W${x ~/ 7 + 1}' : '';
+      return x % 7 == 0 ? l10n.weekShort(x ~/ 7 + 1) : '';
     case LiquidityPeriod.custom:
       if (x % liquidityLabelStep(series) != 0) return '';
       return series.length <= 366
@@ -108,7 +109,7 @@ class _GraphsPageState extends ConsumerState<GraphsPage> {
                         ),
                         IconButton(
                           icon: const Icon(Icons.tune),
-                          tooltip: "Chart options",
+                          tooltip: l10n.chartOptions,
                           visualDensity: VisualDensity.compact,
                           color: Theme.of(context).colorScheme.primary,
                           onPressed: () => showLiquidityChartOptions(context),
@@ -155,7 +156,7 @@ class _GraphsPageState extends ConsumerState<GraphsPage> {
                         ),
                       ),
                       Text(
-                        " VS start of period",
+                        ' ${l10n.vsStartOfPeriod}',
                         style: Theme.of(context).textTheme.labelLarge?.copyWith(
                           fontWeight: FontWeight.w300,
                         ),
@@ -182,7 +183,8 @@ class _GraphsPageState extends ConsumerState<GraphsPage> {
                     labelInterval: period == LiquidityPeriod.custom
                         ? liquidityLabelStep(series).toDouble()
                         : 1,
-                    bottomLabel: (x) => liquidityAxisLabel(series, period, x),
+                    bottomLabel: (x) =>
+                        liquidityAxisLabel(l10n, series, period, x),
                     tooltipLabel: (x) => liquidityTooltipLabel(series, x),
                   ),
             loading: () => const SizedBox(),

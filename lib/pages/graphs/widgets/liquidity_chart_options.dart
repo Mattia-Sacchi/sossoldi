@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../../../providers/settings_provider.dart';
 import '../../../ui/device.dart';
 
@@ -21,18 +22,14 @@ Future<void> showLiquidityChartOptions(BuildContext context) {
 class LiquidityChartOptions extends ConsumerWidget {
   const LiquidityChartOptions({super.key});
 
-  static const _styleDescriptions = {
-    LiquidityChartStyle.interpolated:
-        'The balances are joined by a smooth line: good to see the trend '
-        'over the period.',
-    LiquidityChartStyle.dayByDay:
-        'The balance stays flat until a transaction changes it: shows the '
-        'real balance of each day.',
-  };
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final style = ref.watch(liquidityChartStyleSettingProvider);
+    final l10n = AppLocalizations.of(context)!;
+    final description = switch (style) {
+      LiquidityChartStyle.interpolated => l10n.chartLineInterpolatedDescription,
+      LiquidityChartStyle.dayByDay => l10n.chartLineDayByDayDescription,
+    };
 
     return Padding(
       padding: const EdgeInsets.all(Sizes.lg),
@@ -41,20 +38,23 @@ class LiquidityChartOptions extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: Sizes.lg,
         children: [
-          Text("Chart options", style: Theme.of(context).textTheme.titleLarge),
+          Text(
+            l10n.chartOptions,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
           ChartOption(
-            title: "Line",
-            description: _styleDescriptions[style]!,
+            title: l10n.chartLine,
+            description: description,
             child: SegmentedButton<LiquidityChartStyle>(
               showSelectedIcon: false,
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: LiquidityChartStyle.interpolated,
-                  label: Text("Interpolated"),
+                  label: Text(l10n.chartLineInterpolated),
                 ),
                 ButtonSegment(
                   value: LiquidityChartStyle.dayByDay,
-                  label: Text("Day by day"),
+                  label: Text(l10n.chartLineDayByDay),
                 ),
               ],
               selected: {style},

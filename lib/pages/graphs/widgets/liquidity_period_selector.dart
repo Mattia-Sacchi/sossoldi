@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../constants/style.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../providers/statistics_provider.dart';
 import '../../../ui/device.dart';
 import '../../../ui/widgets/date_range_chips.dart';
@@ -104,15 +105,15 @@ class _PeriodTypeButton extends StatelessWidget {
   final LiquidityPeriod selected;
   final ValueChanged<LiquidityPeriod> onSelected;
 
-  static const _labels = {
-    LiquidityPeriod.year: 'Year',
-    LiquidityPeriod.month: 'Month',
-    LiquidityPeriod.custom: 'Custom',
-  };
-
   @override
   Widget build(BuildContext context) {
     final width = (MediaQuery.of(context).size.width - 2 * Sizes.lg) / 3;
+    final l10n = AppLocalizations.of(context)!;
+    String label(LiquidityPeriod period) => switch (period) {
+      LiquidityPeriod.year => l10n.periodYear,
+      LiquidityPeriod.month => l10n.periodMonth,
+      LiquidityPeriod.custom => l10n.periodCustom,
+    };
 
     return Container(
       height: 28,
@@ -145,7 +146,7 @@ class _PeriodTypeButton extends StatelessWidget {
                   color: Colors.transparent,
                   alignment: Alignment.center,
                   child: Text(
-                    _labels[period]!,
+                    label(period),
                     style: Theme.of(context).textTheme.bodyLarge!.copyWith(
                       color: period == selected
                           ? white
