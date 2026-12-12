@@ -8,6 +8,7 @@ import 'package:path/path.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:sqflite/sqflite.dart';
 
+import '../../constants/exceptions.dart';
 // Models
 import '../../model/bank_account.dart';
 import '../../model/bank_connection.dart';
@@ -141,7 +142,7 @@ class SossoldiDatabase {
     try {
       final file = File(csvFilePath);
       if (!await file.exists()) {
-        throw Exception('CSV file not found');
+        throw CsvNotFoundException();
       }
       final content = SossoldiCsvReader.decode(await file.readAsBytes());
 
