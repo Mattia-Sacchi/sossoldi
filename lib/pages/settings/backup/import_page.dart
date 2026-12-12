@@ -78,9 +78,14 @@ class _ImportPageState extends State<ImportPage> {
 
   static const _maxShownErrors = 5;
 
-  // TODO: prima va creata sul sito la pagina con l'elenco dei codici di
-  // errore dell'import CSV; poi questo link deve puntare a quella pagina.
-  static const _errorCodesUrl = 'https://rip-comm.github.io/sossoldi/';
+  // TODO: il link funziona solo quando sossoldi.com punta al nuovo sito con
+  // la pagina docs/csv-import; verificarlo prima del rilascio.
+  static const _errorCodesUrl = 'https://sossoldi.com/docs/csv-import/';
+
+  static Future<bool> _openErrorCode(String anchor) => launchUrl(
+    Uri.parse('$_errorCodesUrl#$anchor'),
+    mode: LaunchMode.externalApplication,
+  );
 
   Future<void> _showCsvErrors(List<CsvImportIssue> issues) {
     final shown = issues.take(_maxShownErrors).toList();
@@ -102,10 +107,7 @@ class _ImportPageState extends State<ImportPage> {
                 ),
                 TextButton(
                   style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                  onPressed: () => launchUrl(
-                    Uri.parse(_errorCodesUrl),
-                    mode: LaunchMode.externalApplication,
-                  ),
+                  onPressed: () => _openErrorCode('error-codes'),
                   child: const Text('What do the error codes mean?'),
                 ),
                 const SizedBox(height: 4),
@@ -114,21 +116,35 @@ class _ImportPageState extends State<ImportPage> {
                     shrinkWrap: true,
                     itemCount: shown.length,
                     separatorBuilder: (_, _) => const Divider(height: 16),
-                    itemBuilder: (context, i) => SelectableText.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: '${shown[i].code}\n',
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                          if (shown[i].location.isNotEmpty)
-                            TextSpan(
-                              text: '${shown[i].location}\n',
-                              style: theme.textTheme.bodySmall,
+                    itemBuilder: (context, i) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        InkWell(
+                          onTap: () =>
+                              _openErrorCode(shown[i].code.toLowerCase()),
+                          child: Text(
+                            shown[i].code,
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: theme.colorScheme.primary,
+                              decoration: TextDecoration.underline,
+                              decorationColor: theme.colorScheme.primary,
                             ),
-                          TextSpan(text: shown[i].message),
-                        ],
-                      ),
+                          ),
+                        ),
+                        SelectableText.rich(
+                          TextSpan(
+                            children: [
+                              if (shown[i].location.isNotEmpty)
+                                TextSpan(
+                                  text: '${shown[i].location}\n',
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                              TextSpan(text: shown[i].message),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -147,7 +163,9 @@ class _ImportPageState extends State<ImportPage> {
               onPressed: () async {
                 await Clipboard.setData(
                   ClipboardData(
-                    text: '${shown.join('\n')}\n\nError codes: $_errorCodesUrl',
+                    text:
+                        '${shown.join('\n')}\n\n'
+                        'Error codes: $_errorCodesUrl#error-codes',
                   ),
                 );
                 if (context.mounted) {
