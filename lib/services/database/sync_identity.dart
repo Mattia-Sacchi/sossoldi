@@ -9,6 +9,8 @@ class SyncIdentity {
 
   static String newUuid() => _uuid.v7();
 
+  static const String randomChangeIdSql = 'lower(hex(randomblob(16)))';
+
   static const String randomUuidSql =
       "lower(hex(randomblob(4))) || '-' || lower(hex(randomblob(2))) || '-4' || "
       "substr(lower(hex(randomblob(2))), 2) || '-' || "

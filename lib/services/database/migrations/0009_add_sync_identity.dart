@@ -21,7 +21,7 @@ class AddSyncIdentity extends Migration {
     'transaction',
   ];
 
-  static const String _captureEnabledSql =
+  static const String _shouldLogChangeSql =
       '(SELECT syncEnabled = 1 AND applyingRemoteChanges = 0 '
       'FROM sync_state WHERE id = 1)';
 
@@ -117,17 +117,17 @@ class AddSyncIdentity extends Migration {
   }
 
   static Future<void> _createUuidTriggers(Database db, String table) async {
-    final q = '`$table`';
+    final quotedTable = '`$table`';
 
     await db.execute('''
-      CREATE TRIGGER `sync_${table}_uuid_fill` AFTER INSERT ON $q
+      CREATE TRIGGER `sync_${table}_uuid_fill` AFTER INSERT ON $quotedTable
       WHEN NEW.uuid IS NULL
       BEGIN
-        UPDATE $q SET uuid = ${SyncIdentity.randomUuidSql} WHERE id = NEW.id;
+        UPDATE $quotedTable SET uuid = ${SyncIdentity.randomUuidSql} WHERE id = NEW.id;
       END
     ''');
     await db.execute('''
-      CREATE TRIGGER `sync_${table}_uuid_immutable` BEFORE UPDATE OF uuid ON $q
+      CREATE TRIGGER `sync_${table}_uuid_immutable` BEFORE UPDATE OF uuid ON $quotedTable
       WHEN OLD.uuid IS NOT NULL AND NEW.uuid IS NOT OLD.uuid
       BEGIN
         SELECT RAISE(ABORT, 'uuid is immutable');
@@ -136,25 +136,25 @@ class AddSyncIdentity extends Migration {
   }
 
   static Future<void> _createCaptureTriggers(Database db, String table) async {
-    final q = '`$table`';
+    final quotedTable = '`$table`';
 
     await db.execute('''
-      CREATE TRIGGER `sync_${table}_ai` AFTER INSERT ON $q
-      WHEN NEW.uuid IS NOT NULL AND $_captureEnabledSql
+      CREATE TRIGGER `sync_${table}_ai` AFTER INSERT ON $quotedTable
+      WHEN NEW.uuid IS NOT NULL AND $_shouldLogChangeSql
       BEGIN
         ${_enqueue(table, 'NEW', 'save')}
       END
     ''');
     await db.execute('''
-      CREATE TRIGGER `sync_${table}_au` AFTER UPDATE ON $q
-      WHEN NEW.uuid IS NOT NULL AND $_captureEnabledSql
+      CREATE TRIGGER `sync_${table}_au` AFTER UPDATE ON $quotedTable
+      WHEN NEW.uuid IS NOT NULL AND $_shouldLogChangeSql
       BEGIN
         ${_enqueue(table, 'NEW', 'save')}
       END
     ''');
     await db.execute('''
-      CREATE TRIGGER `sync_${table}_ad` AFTER DELETE ON $q
-      WHEN OLD.uuid IS NOT NULL AND $_captureEnabledSql
+      CREATE TRIGGER `sync_${table}_ad` AFTER DELETE ON $quotedTable
+      WHEN OLD.uuid IS NOT NULL AND $_shouldLogChangeSql
       BEGIN
         ${_enqueue(table, 'OLD', 'delete')}
       END
@@ -163,5 +163,5 @@ class AddSyncIdentity extends Migration {
 
   static String _enqueue(String table, String row, String operation) => '''
         INSERT OR REPLACE INTO sync_outbox (tableName, uuid, operation, changeId, changedAt)
-        VALUES ('$table', $row.uuid, '$operation', ${SyncIdentity.randomUuidSql}, $_nowSql);''';
+        VALUES ('$table', $row.uuid, '$operation', ${SyncIdentity.randomChangeIdSql}, $_nowSql);''';
 }

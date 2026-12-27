@@ -32,7 +32,7 @@ class SyncRepository {
           INSERT OR REPLACE INTO $syncOutboxTable
             (tableName, uuid, operation, changeId, changedAt)
           SELECT '$table', uuid, '${SyncOperation.save}',
-                 ${SyncIdentity.randomUuidSql},
+                 ${SyncIdentity.randomChangeIdSql},
                  strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
           FROM `$table`
           WHERE uuid IS NOT NULL
