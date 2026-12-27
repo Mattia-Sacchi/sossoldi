@@ -97,6 +97,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         l10n.importExportDesc,
         "/backup-page",
       ],
+      [Icons.sync, l10n.syncTitle, l10n.syncDesc, "/sync"],
       [
         Icons.notifications_active,
         l10n.notifications,

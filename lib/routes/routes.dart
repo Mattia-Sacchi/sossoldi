@@ -24,6 +24,7 @@ import '../pages/settings/infos/more_info_page.dart';
 import '../pages/settings/infos/privacy_policy_page.dart';
 import '../pages/settings/notifications/notifications_settings.dart';
 import '../pages/settings/settings_page.dart';
+import '../pages/settings/sync/sync_page.dart';
 import '../pages/structure.dart';
 import '../pages/transactions/create_transaction/create_transaction_page.dart';
 import '../pages/transactions/transactions_page.dart';
@@ -96,6 +97,8 @@ Route<dynamic> makeRoute(RouteSettings settings) {
       return buildAdaptiveRoute(settings.name, const ImportPage());
     case '/backup-export':
       return buildAdaptiveRoute(settings.name, const ExportPage());
+    case '/sync':
+      return buildAdaptiveRoute(settings.name, const SyncPage());
     default:
       throw 'Route is not defined';
   }
