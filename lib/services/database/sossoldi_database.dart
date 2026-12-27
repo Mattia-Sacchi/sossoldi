@@ -19,6 +19,7 @@ import '../../model/transaction.dart';
 import '../backup/sossoldi_csv_reader.dart';
 import '../banking/lifecycle/banking_backup_policy.dart';
 import 'migration_manager.dart';
+import 'sync_identity.dart';
 
 part 'sossoldi_database.g.dart';
 
@@ -200,11 +201,11 @@ class SossoldiDatabase {
 
     // Add currencies
     await _database?.execute('''
-      INSERT INTO currency(symbol, code, name, mainCurrency) VALUES
-        ('€', 'EUR', 'Euro', 1),
-        ('\$', 'USD', 'United States Dollar', 0),
-        ('CHF', 'CHF', 'Switzerland Franc', 0),
-        ('£', 'GBP', 'United Kingdom Pound', 0);
+      INSERT OR IGNORE INTO currency(symbol, code, name, mainCurrency, uuid) VALUES
+        ('€', 'EUR', 'Euro', 1, '${SyncIdentity.currencyUuid('EUR')}'),
+        ('\$', 'USD', 'United States Dollar', 0, '${SyncIdentity.currencyUuid('USD')}'),
+        ('CHF', 'CHF', 'Switzerland Franc', 0, '${SyncIdentity.currencyUuid('CHF')}'),
+        ('£', 'GBP', 'United Kingdom Pound', 0, '${SyncIdentity.currencyUuid('GBP')}');
     ''');
 
     // Add fake budgets

@@ -1,10 +1,12 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:sqflite/sqflite.dart' show ConflictAlgorithm;
 
 import '../../../model/bank_account.dart';
 import '../../../model/recurring_transaction.dart';
 import '../../../model/transaction.dart';
 import '../../../model/category_transaction.dart';
 import '../sossoldi_database.dart';
+import '../sync_schema.dart';
 
 part 'transactions_repository.g.dart';
 
@@ -23,6 +25,17 @@ class TransactionsRepository {
     final db = await _sossoldiDB.database;
     final id = await db.insert(transactionTable, item.toJson());
     return item.copy(id: id);
+  }
+
+  Future<void> insertOccurrence(
+    Transaction item, {
+    required String uuid,
+  }) async {
+    final db = await _sossoldiDB.database;
+    await db.insert(transactionTable, {
+      ...item.toJson(),
+      SyncFields.uuid: uuid,
+    }, conflictAlgorithm: ConflictAlgorithm.ignore);
   }
 
   Future<Transaction> selectById(int id) async {

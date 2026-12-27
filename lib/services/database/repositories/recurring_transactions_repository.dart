@@ -6,6 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../model/recurring_transaction.dart';
 import '../../../model/transaction.dart';
 import '../sossoldi_database.dart';
+import '../sync_identity.dart';
+import '../sync_schema.dart';
 import 'transactions_repository.dart';
 
 part 'recurring_transactions_repository.g.dart';
@@ -271,6 +273,11 @@ class RecurringTransactionRepository {
       return;
     }
 
+    final recurringUuid = await _uuidOf(transaction.id!);
+    final transactionsRepository = TransactionsRepository(
+      database: _sossoldiDB,
+    );
+
     for (var tr in transactions2Add) {
       // insert a new transaction
       Transaction addTr = Transaction(
@@ -285,10 +292,30 @@ class RecurringTransactionRepository {
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),
       );
-      await TransactionsRepository(database: _sossoldiDB).insert(addTr);
+      if (recurringUuid == null) {
+        await transactionsRepository.insert(addTr);
+      } else {
+        // Same occurrence, same uuid: generating it twice (after a crash
+        // here, or on two synced devices) does not create a duplicate.
+        await transactionsRepository.insertOccurrence(
+          addTr,
+          uuid: SyncIdentity.occurrenceUuid(recurringUuid, tr),
+        );
+      }
     }
 
     // update the last insertion date
     await updateItem(transaction.copy(lastInsertion: transactions2Add.last));
+  }
+
+  Future<String?> _uuidOf(int id) async {
+    final db = await _sossoldiDB.database;
+    final rows = await db.query(
+      recurringTransactionTable,
+      columns: [SyncFields.uuid],
+      where: '${RecurringTransactionFields.id} = ?',
+      whereArgs: [id],
+    );
+    return rows.isEmpty ? null : rows.first[SyncFields.uuid] as String?;
   }
 }

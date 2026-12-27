@@ -1,7 +1,10 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:sqflite/sqflite.dart' show DatabaseExecutor;
 
 import '../../../model/currency.dart';
 import '../sossoldi_database.dart';
+import '../sync_identity.dart';
+import '../sync_schema.dart';
 
 part 'currency_repository.g.dart';
 
@@ -42,15 +45,32 @@ class CurrencyRepository {
 
   Future<Currency> insert(Currency item) async {
     final db = await _sossoldiDB.database;
-    final id = await db.insert(currencyTable, item.toJson());
+    final id = await db.insert(currencyTable, await _withUuid(db, item));
     return item.copy(id: id);
   }
 
   Future<void> insertAll(List<Currency> list) async {
     final db = await _sossoldiDB.database;
     for (Currency currency in list) {
-      await db.insert(currencyTable, currency.toJson());
+      await db.insert(currencyTable, await _withUuid(db, currency));
     }
+  }
+
+  Future<Map<String, Object?>> _withUuid(
+    DatabaseExecutor db,
+    Currency item,
+  ) async {
+    final derived = SyncIdentity.currencyUuid(item.code);
+    final taken = await db.query(
+      currencyTable,
+      columns: [SyncFields.uuid],
+      where: '${SyncFields.uuid} = ?',
+      whereArgs: [derived],
+    );
+    return {
+      ...item.toJson(),
+      SyncFields.uuid: taken.isEmpty ? derived : SyncIdentity.newUuid(),
+    };
   }
 
   Future<Currency> selectById(int id) async {
