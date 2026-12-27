@@ -20,6 +20,7 @@ import '../backup/sossoldi_csv_reader.dart';
 import '../banking/lifecycle/banking_backup_policy.dart';
 import 'migration_manager.dart';
 import 'sync_identity.dart';
+import 'sync_schema.dart';
 
 part 'sossoldi_database.g.dart';
 
@@ -29,15 +30,17 @@ SossoldiDatabase database(Ref ref) => SossoldiDatabase.instance;
 class SossoldiDatabase {
   static final SossoldiDatabase instance = SossoldiDatabase._init();
   final MigrationManager _migrationManager = MigrationManager();
-  static Database? _database;
-  static String dbName = 'sossoldi.db';
+  static const String defaultDbName = 'sossoldi.db';
+
+  // Each instance owns its connection, so tests can open several databases
+  // (for example two devices syncing). The app uses [instance].
+  Database? _database;
+  final String dbName;
 
   // Zero args constructor needed to extend this class
-  SossoldiDatabase({String? dbName}) {
-    if (dbName != null) SossoldiDatabase.dbName = dbName;
-  }
+  SossoldiDatabase({String? dbName}) : dbName = dbName ?? defaultDbName;
 
-  SossoldiDatabase._init();
+  SossoldiDatabase._init() : dbName = defaultDbName;
 
   Future<Database> get database async {
     if (_database != null) return _database!;
@@ -75,9 +78,9 @@ class SossoldiDatabase {
     final db = await database;
 
     // Get all table names
-    final List<Map<String, dynamic>> tables = await db.rawQuery(
+    final List<Map<String, dynamic>> tables = (await db.rawQuery(
       "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'android_%'",
-    );
+    )).where((t) => !isSyncBookkeepingTable(t['name'] as String)).toList();
 
     List<List<dynamic>> allData = [];
     Set<String> allColumns = {'table_name'}; // Start with table_name column
@@ -350,6 +353,9 @@ class SossoldiDatabase {
         batch.execute('DROP TABLE IF EXISTS $currencyTable');
         batch.execute('DROP TABLE IF EXISTS $bankAccountIdentityTable');
         batch.execute('DROP TABLE IF EXISTS $bankConnectionTable');
+        for (final table in syncBookkeepingTables) {
+          batch.execute('DROP TABLE IF EXISTS $table');
+        }
         await batch.commit();
       });
     } catch (error) {
@@ -378,8 +384,9 @@ class SossoldiDatabase {
   }
 
   Future close() async {
-    final database = await instance.database;
-    database.close();
+    final database = _database;
+    _database = null;
+    await database?.close();
   }
 
   // WARNING: FOR DEV/TEST PURPOSES ONLY!!

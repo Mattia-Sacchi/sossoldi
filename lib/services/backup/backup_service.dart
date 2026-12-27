@@ -14,6 +14,7 @@ import '../../model/transaction.dart';
 import '../banking/lifecycle/banking_backup_policy.dart';
 import '../database/migration_manager.dart';
 import '../database/sossoldi_database.dart';
+import '../database/sync_schema.dart';
 import 'money_manager_converter.dart';
 
 /// Thrown when a file cannot be imported; the user's data is left untouched.
@@ -206,7 +207,11 @@ class BackupService {
       "SELECT name FROM sqlite_master WHERE type = 'table' "
       "AND name NOT LIKE 'sqlite_%' AND name != 'android_metadata'",
     );
-    return {for (final row in rows) row['name'] as String};
+    return {
+      for (final row in rows)
+        if (!isSyncBookkeepingTable(row['name'] as String))
+          row['name'] as String,
+    };
   }
 
   static Future<void> _replaceTables(

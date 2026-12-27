@@ -11,6 +11,7 @@ import '../../model/category_transaction.dart';
 import '../../model/currency.dart';
 import '../../model/recurring_transaction.dart';
 import '../../model/transaction.dart';
+import '../database/sync_schema.dart';
 
 enum CsvImportError {
   /// File vuoto o senza righe di dati.
@@ -707,7 +708,11 @@ class SossoldiCsvReader {
       "SELECT name FROM sqlite_master WHERE type = 'table' "
       "AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'android_%'",
     );
-    return {for (final row in rows) row['name'] as String};
+    return {
+      for (final row in rows)
+        if (!isSyncBookkeepingTable(row['name'] as String))
+          row['name'] as String,
+    };
   }
 
   Future<Map<String, _Column>> _schema(String table) async {
