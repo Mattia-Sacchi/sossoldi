@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 
+import '../../../model/base_entity.dart';
 import '../sossoldi_database.dart';
 import '../sync_identity.dart';
 import '../sync_schema.dart';
@@ -14,7 +15,7 @@ class SyncRepository {
     final rows = await db.query(
       syncStateTable,
       columns: [SyncFields.syncEnabled],
-      where: 'id = 1',
+      where: '${BaseEntityFields.id} = 1',
     );
     return rows.isNotEmpty && rows.first[SyncFields.syncEnabled] == 1;
   }
@@ -26,16 +27,17 @@ class SyncRepository {
         SyncFields.syncEnabled: 1,
         SyncFields.applyingRemoteChanges: 0,
         SyncFields.deviceId: deviceId,
-      }, where: 'id = 1');
+      }, where: '${BaseEntityFields.id} = 1');
       for (final table in syncedTables) {
         await txn.execute('''
           INSERT OR REPLACE INTO $syncOutboxTable
-            (tableName, uuid, operation, changeId, changedAt)
-          SELECT '$table', uuid, '${SyncOperation.save}',
+            (${SyncFields.tableName}, ${SyncFields.uuid}, ${SyncFields.operation},
+             ${SyncFields.changeId}, ${SyncFields.changedAt})
+          SELECT '$table', ${SyncFields.uuid}, '${SyncOperation.save}',
                  ${SyncIdentity.randomChangeIdSql},
                  strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
           FROM `$table`
-          WHERE uuid IS NOT NULL
+          WHERE ${SyncFields.uuid} IS NOT NULL
         ''');
       }
     });
@@ -50,7 +52,7 @@ class SyncRepository {
         SyncFields.deviceId: null,
         SyncFields.lastServerSequence: 0,
         SyncFields.lastSyncAt: null,
-      }, where: 'id = 1');
+      }, where: '${BaseEntityFields.id} = 1');
       await txn.delete(syncOutboxTable);
       await txn.delete(syncMetaTable);
     });
@@ -70,11 +72,11 @@ class SyncRepository {
     return db.transaction((txn) async {
       await txn.update(syncStateTable, {
         SyncFields.applyingRemoteChanges: 1,
-      }, where: 'id = 1');
+      }, where: '${BaseEntityFields.id} = 1');
       final result = await apply(txn);
       await txn.update(syncStateTable, {
         SyncFields.applyingRemoteChanges: 0,
-      }, where: 'id = 1');
+      }, where: '${BaseEntityFields.id} = 1');
       return result;
     });
   }
