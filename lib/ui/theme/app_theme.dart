@@ -5,6 +5,13 @@ import '../../constants/style.dart';
 import '../device.dart';
 
 class AppTheme {
+  // labelLarge, the Material default for button labels, is 10 px here.
+  static const _buttonTextStyle = TextStyle(
+    fontFamily: 'NunitoSans',
+    fontSize: 16.0,
+    fontWeight: FontWeight.w700,
+  );
+
   static final lightTheme = ThemeData(
     adaptations: [const SwitchThemeAdaptation()],
     cupertinoOverrideTheme: const CupertinoThemeData(
@@ -108,6 +115,18 @@ class AppTheme {
       style: ButtonStyle(
         padding: const WidgetStatePropertyAll(EdgeInsets.all(Sizes.xs)),
         iconSize: const WidgetStatePropertyAll(28),
+        textStyle: const WidgetStatePropertyAll(_buttonTextStyle),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(Sizes.borderRadius),
+          ),
+        ),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: ButtonStyle(
+        padding: const WidgetStatePropertyAll(EdgeInsets.all(Sizes.xs)),
+        textStyle: const WidgetStatePropertyAll(_buttonTextStyle),
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(Sizes.borderRadius),
@@ -309,6 +328,18 @@ class AppTheme {
       style: ButtonStyle(
         padding: const WidgetStatePropertyAll(EdgeInsets.all(Sizes.xs)),
         iconSize: const WidgetStatePropertyAll(28),
+        textStyle: const WidgetStatePropertyAll(_buttonTextStyle),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(Sizes.borderRadius),
+          ),
+        ),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: ButtonStyle(
+        padding: const WidgetStatePropertyAll(EdgeInsets.all(Sizes.xs)),
+        textStyle: const WidgetStatePropertyAll(_buttonTextStyle),
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(Sizes.borderRadius),

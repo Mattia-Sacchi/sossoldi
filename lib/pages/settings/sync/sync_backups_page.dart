@@ -5,6 +5,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../ui/device.dart';
 import '../../../ui/snack_bars/snack_bar.dart';
 import '../../../ui/widgets/default_card.dart';
+import 'restore_backup_dialog.dart';
 
 enum BackupFrequency { daily, weekly, monthly }
 
@@ -85,16 +86,32 @@ class SyncBackupsPage extends StatelessWidget {
         builder: (context, _) => ListView(
           padding: const EdgeInsets.all(Sizes.lg),
           children: [
-            for (final (frequency, label) in [
-              (BackupFrequency.daily, l10n.backupDaily),
-              (BackupFrequency.weekly, l10n.backupWeekly),
-              (BackupFrequency.monthly, l10n.backupMonthly),
-            ])
-              _FrequencyOption(
-                label: label,
-                selected: backups.frequency == frequency,
-                onTap: () => backups.frequency = frequency,
+            RadioGroup<BackupFrequency>(
+              groupValue: backups.frequency,
+              onChanged: (value) {
+                if (value != null) backups.frequency = value;
+              },
+              child: Column(
+                children: [
+                  for (final (frequency, label) in [
+                    (BackupFrequency.daily, l10n.backupDaily),
+                    (BackupFrequency.weekly, l10n.backupWeekly),
+                    (BackupFrequency.monthly, l10n.backupMonthly),
+                  ])
+                    RadioListTile<BackupFrequency>(
+                      value: frequency,
+                      title: Text(
+                        label,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontSize: 16,
+                        ),
+                      ),
+                      contentPadding: EdgeInsets.zero,
+                      tileColor: Colors.transparent,
+                    ),
+                ],
               ),
+            ),
             const SizedBox(height: Sizes.sm),
             Text(
               l10n.backupFrequencyHelp('${SampleBackups.maxBackups}'),
@@ -124,39 +141,6 @@ class SyncBackupsPage extends StatelessWidget {
               for (final b in backups.items) _BackupTile(backup: b),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _FrequencyOption extends StatelessWidget {
-  const _FrequencyOption({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Sizes.xs),
-      child: FilledButton.icon(
-        style: selected
-            ? null
-            : FilledButton.styleFrom(
-                backgroundColor: colors.surface,
-                foregroundColor: colors.primary,
-              ),
-        onPressed: onTap,
-        icon: Icon(
-          selected ? Icons.check_circle : Icons.radio_button_unchecked,
-        ),
-        label: Text(label),
       ),
     );
   }
@@ -204,35 +188,12 @@ class _BackupTile extends StatelessWidget {
 
   Future<void> _askRestore(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
-    final choice = await showDialog<_RestoreChoice>(
+    final backupFirst = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.backupRestoreTitle),
-        content: Text(
-          l10n.backupRestoreContent(formatSyncDate(context, backup.createdAt)),
-        ),
-        actionsOverflowDirection: VerticalDirection.up,
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(l10n.backupRestoreNo),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(_RestoreChoice.restore),
-            child: Text(l10n.backupRestoreYes),
-          ),
-          TextButton(
-            onPressed: () =>
-                Navigator.of(context).pop(_RestoreChoice.backupThenRestore),
-            child: Text(l10n.backupRestoreYesWithBackup),
-          ),
-        ],
-      ),
+      builder: (_) => RestoreBackupDialog(createdAt: backup.createdAt),
     );
-    if (choice == null || !context.mounted) return;
+    if (backupFirst == null || !context.mounted) return;
     // UI only: nothing is actually restored.
     showSnackBar(context, message: l10n.backupRestored);
   }
 }
-
-enum _RestoreChoice { restore, backupThenRestore }

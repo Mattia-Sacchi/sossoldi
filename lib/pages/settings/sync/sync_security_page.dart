@@ -48,19 +48,24 @@ class SyncSecurityPage extends StatelessWidget {
           style: TextStyle(color: error),
         ),
         content: Text(l10n.syncDeleteAccountBody),
-        actionsOverflowDirection: VerticalDirection.up,
         actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: error,
-              foregroundColor: Colors.white,
-            ),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.syncDeleteAccountConfirm),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Sizes.sm,
+            children: [
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: error,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () => Navigator.of(context).pop(true),
+                child: Text(l10n.syncDeleteAccountConfirm),
+              ),
+              OutlinedButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: Text(l10n.cancel),
+              ),
+            ],
           ),
         ],
       ),
