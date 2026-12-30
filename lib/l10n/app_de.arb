@@ -338,7 +338,7 @@
   "syncSetupStart": "Starten",
   "syncStep": "Schritt {step} von {total}",
   "syncServerTitle": "Mit deinem Server verbinden",
-  "syncServerBody": "Gib die Adresse deines Sossoldi-Servers ein, zum Beispiel https://sync.example.org oder http://192.168.1.10:8080. Verwende https, wenn der Server von außerhalb deines Heimnetzes erreichbar ist.",
+  "syncServerBody": "Gib die Adresse deines Sossoldi-Servers ein, zum Beispiel https://sync.example.org.",
   "syncServerVerify": "Verbindung prüfen",
   "syncRegisterTitle": "Erstelle dein Konto",
   "syncLoginTitle": "Bei deinem Konto anmelden",
@@ -374,5 +374,14 @@
   "syncDeleteAccountTitle": "Konto löschen?",
   "syncDeleteAccountBody": "Dies kann nicht rückgängig gemacht werden. Das Konto, alle synchronisierten Daten und alle Backups werden endgültig vom Server gelöscht, und alle anderen Geräte werden sofort abgemeldet. Die Daten auf diesem Gerät bleiben erhalten, werden aber nicht mehr synchronisiert.",
   "syncDeleteAccountConfirm": "Endgültig löschen",
-  "syncAccountDeleted": "Konto gelöscht"
+  "syncAccountDeleted": "Konto gelöscht",
+  "syncErrorUnreachable": "Der Server ist nicht erreichbar. Prüfe die Adresse und ob der Server läuft.",
+  "syncErrorNotSossoldi": "Unter dieser Adresse antwortet kein Sossoldi-Server.",
+  "syncErrorVersion": "Diese Serverversion wird von der App nicht unterstützt. Aktualisiere die App oder den Server.",
+  "syncErrorInvalidAddress": "Gib eine Adresse ein, die mit https:// beginnt",
+  "syncErrorInsecureAddress": "Verwende https:// für einen Server im Internet. http:// funktioniert nur mit einem Server in deinem lokalen Netzwerk.",
+  "syncErrorHttpsRequired": "Verwende eine https://-Adresse. http:// ist nur in Entwicklungsversionen verfügbar.",
+  "syncInsecureTitle": "Verbindung nicht geschützt",
+  "syncInsecureBody": "Dieser Server verwendet http:// in deinem lokalen Netzwerk. Deine Daten bleiben verschlüsselt, aber jeder im selben Netzwerk kann deine Anmeldung abfangen und dein Konto benutzen. Verwende https://, wenn möglich.",
+  "syncInsecureContinue": "Trotzdem fortfahren"
 }

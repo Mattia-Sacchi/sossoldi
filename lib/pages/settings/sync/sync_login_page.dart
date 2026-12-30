@@ -10,10 +10,12 @@ class SyncLoginPage extends StatefulWidget {
     super.key,
     required this.serverUrl,
     required this.onDone,
+    this.registrationOpen = true,
   });
 
   final String serverUrl;
   final SyncSetupDone onDone;
+  final bool registrationOpen;
 
   @override
   State<SyncLoginPage> createState() => _SyncLoginPageState();
@@ -76,10 +78,12 @@ class _SyncLoginPageState extends State<SyncLoginPage> {
       title: l10n.syncLoginTitle,
       actionLabel: l10n.syncLogIn,
       onAction: _logIn,
-      secondary: TextButton(
-        onPressed: _goToRegister,
-        child: Text(l10n.syncNoAccount),
-      ),
+      secondary: widget.registrationOpen
+          ? TextButton(
+              onPressed: _goToRegister,
+              child: Text(l10n.syncNoAccount),
+            )
+          : null,
       body: SyncSetupCard(
         child: AutofillGroup(
           child: Column(

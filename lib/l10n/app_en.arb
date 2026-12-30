@@ -417,7 +417,7 @@
   "syncSetupStart": "Start",
   "syncStep": "Step {step} of {total}",
   "syncServerTitle": "Connect to your server",
-  "syncServerBody": "Enter the address of your Sossoldi server, for example https://sync.example.org or http://192.168.1.10:8080. Use https whenever the server can be reached from outside your home network.",
+  "syncServerBody": "Enter the address of your Sossoldi server, for example https://sync.example.org.",
   "syncServerVerify": "Verify connection",
   "syncRegisterTitle": "Create your account",
   "syncLoginTitle": "Log in to your account",
@@ -453,5 +453,14 @@
   "syncDeleteAccountTitle": "Delete the account?",
   "syncDeleteAccountBody": "This cannot be undone. The account, all synced data and all backups will be permanently deleted from the server, and every other device will be logged out immediately. The data on this device stays here but will no longer be synced.",
   "syncDeleteAccountConfirm": "Delete permanently",
-  "syncAccountDeleted": "Account deleted"
+  "syncAccountDeleted": "Account deleted",
+  "syncErrorUnreachable": "The server cannot be reached. Check the address and that the server is running.",
+  "syncErrorNotSossoldi": "This address does not answer as a Sossoldi server.",
+  "syncErrorVersion": "This server version is not supported by the app. Update the app or the server.",
+  "syncErrorInvalidAddress": "Enter an address starting with https://",
+  "syncErrorInsecureAddress": "Use https:// for a server on the internet. http:// works only for a server on your local network.",
+  "syncErrorHttpsRequired": "Use an https:// address. http:// is available only in development builds.",
+  "syncInsecureTitle": "Connection not protected",
+  "syncInsecureBody": "This server uses http:// on your local network. Your data stays encrypted, but anyone on the same network can capture your sign-in and use your account. Use https:// if you can.",
+  "syncInsecureContinue": "Continue anyway"
 }

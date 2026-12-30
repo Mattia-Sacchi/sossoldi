@@ -18,6 +18,8 @@ class SyncSetupScaffold extends StatelessWidget {
     required this.onAction,
     this.secondary,
     this.canGoBack = true,
+    this.busy = false,
+    this.error,
   });
 
   final int? step;
@@ -29,19 +31,24 @@ class SyncSetupScaffold extends StatelessWidget {
   final Widget? secondary;
 
   final bool canGoBack;
+  final bool busy;
+  final String? error;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
     return PopScope(
-      canPop: canGoBack,
+      canPop: canGoBack && !busy,
       child: Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: false,
           leading: canGoBack
               ? IconButton(
                   icon: const Icon(Icons.arrow_back_ios_new),
-                  onPressed: () => Navigator.of(context).maybePop(),
+                  onPressed: busy
+                      ? null
+                      : () => Navigator.of(context).maybePop(),
                 )
               : null,
           title: Text(l10n.syncTitle),
@@ -72,11 +79,24 @@ class SyncSetupScaffold extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: Sizes.sm),
+                if (busy) const LinearProgressIndicator(),
+                if (error != null)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: Sizes.sm),
+                    child: Text(
+                      error!,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.error,
+                      ),
+                    ),
+                  ),
                 ElevatedButton(
-                  onPressed: onAction,
+                  onPressed: busy ? null : onAction,
                   child: Center(child: Text(actionLabel)),
                 ),
-                ?secondary,
+                if (secondary != null)
+                  IgnorePointer(ignoring: busy, child: secondary),
               ],
             ),
           ),

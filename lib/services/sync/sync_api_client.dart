@@ -1,0 +1,194 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io' show InternetAddress, InternetAddressType;
+
+import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:http/http.dart' as http;
+
+enum SyncApiErrorKind {
+  network,
+  notSossoldi,
+  unsupportedVersion,
+  invalidAddress,
+  insecureAddress,
+  httpsRequired,
+  // The server answered with an HTTP error: see SyncApiException.status.
+  server,
+}
+
+class SyncApiException implements Exception {
+  const SyncApiException(this.kind, this.title, {this.status, this.detail});
+
+  const SyncApiException.http(int this.status, this.title, [this.detail])
+    : kind = SyncApiErrorKind.server;
+
+  final SyncApiErrorKind kind;
+
+  // HTTP status, only when the server answered.
+  final int? status;
+  final String title;
+  final String? detail;
+
+  bool get isNetwork => kind == SyncApiErrorKind.network;
+  bool get isNotSossoldi => kind == SyncApiErrorKind.notSossoldi;
+  bool get isUnsupportedVersion => kind == SyncApiErrorKind.unsupportedVersion;
+  bool get isInvalidAddress => kind == SyncApiErrorKind.invalidAddress;
+  bool get isInsecureAddress => kind == SyncApiErrorKind.insecureAddress;
+  bool get isHttpsRequired => kind == SyncApiErrorKind.httpsRequired;
+  bool get isUnauthorized => status == 401;
+
+  @override
+  String toString() =>
+      'SyncApiException(${kind.name}${status == null ? '' : ' $status'}, '
+      '$title${detail == null ? '' : ': $detail'})';
+}
+
+class SyncServerInfo {
+  const SyncServerInfo({
+    required this.apiVersion,
+    required this.registrationOpen,
+  });
+
+  static const String serviceName = 'sossoldi-sync';
+  static const int supportedApiVersion = 1;
+
+  final int apiVersion;
+  final bool registrationOpen;
+}
+
+class SyncApiClient {
+  SyncApiClient({
+    required this.baseUrl,
+    http.Client? httpClient,
+    this.timeout = const Duration(seconds: 30),
+  }) : _http = httpClient ?? http.Client();
+
+  final String baseUrl;
+  final http.Client _http;
+  final Duration timeout;
+
+  // Plain http only reaches this device or the local network: on the
+  // internet the access tokens would travel readable.
+  static String normalizeBaseUrl(
+    String url, {
+    bool allowLocalHttp = kDebugMode,
+  }) {
+    var address = url.trim();
+    while (address.endsWith('/')) {
+      address = address.substring(0, address.length - 1);
+    }
+    final uri = Uri.tryParse(address);
+    if (uri == null ||
+        !(uri.scheme == 'https' || uri.scheme == 'http') ||
+        uri.host.isEmpty ||
+        uri.userInfo.isNotEmpty ||
+        uri.hasQuery ||
+        uri.hasFragment) {
+      throw const SyncApiException(
+        SyncApiErrorKind.invalidAddress,
+        'Invalid server address',
+      );
+    }
+    // Release builds block cleartext traffic at the Android level anyway.
+    if (uri.scheme == 'http' && !allowLocalHttp) {
+      throw const SyncApiException(
+        SyncApiErrorKind.httpsRequired,
+        'Plain http needs a development build',
+      );
+    }
+    if (uri.scheme == 'http' && !isLocalNetworkHost(uri.host)) {
+      throw const SyncApiException(
+        SyncApiErrorKind.insecureAddress,
+        'Plain http outside the local network',
+      );
+    }
+    return address;
+  }
+
+  static bool isPlainHttp(String baseUrl) =>
+      Uri.parse(baseUrl).scheme == 'http';
+
+  static bool isLocalNetworkHost(String host) {
+    final name = host.toLowerCase();
+    if (name == 'localhost' || name.endsWith('.local')) return true;
+    final address = InternetAddress.tryParse(name);
+    if (address == null) return false;
+    if (address.isLoopback || address.isLinkLocal) return true;
+    final bytes = address.rawAddress;
+    if (address.type == InternetAddressType.IPv4) {
+      return bytes[0] == 10 ||
+          (bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31) ||
+          (bytes[0] == 192 && bytes[1] == 168);
+    }
+    return (bytes[0] & 0xfe) == 0xfc;
+  }
+
+  Future<SyncServerInfo> health() async {
+    final Map<String, Object?> body;
+    try {
+      body = await _get('/healthz');
+    } on FormatException {
+      throw const SyncApiException(
+        SyncApiErrorKind.notSossoldi,
+        'Not a Sossoldi sync server',
+      );
+    } on SyncApiException catch (error) {
+      // 503: a Sossoldi server whose database is down. Other errors (404,
+      // a login page...) mean something else answers at this address.
+      if (error.isNetwork || error.status == 503) rethrow;
+      throw const SyncApiException(
+        SyncApiErrorKind.notSossoldi,
+        'Not a Sossoldi sync server',
+      );
+    }
+    if (body['service'] != SyncServerInfo.serviceName) {
+      throw const SyncApiException(
+        SyncApiErrorKind.notSossoldi,
+        'Not a Sossoldi sync server',
+      );
+    }
+    final info = SyncServerInfo(
+      apiVersion: (body['apiVersion'] as num?)?.toInt() ?? 0,
+      registrationOpen: body['registration'] == true,
+    );
+    if (info.apiVersion != SyncServerInfo.supportedApiVersion) {
+      throw SyncApiException(
+        SyncApiErrorKind.unsupportedVersion,
+        'Unsupported server API version ${info.apiVersion}',
+      );
+    }
+    return info;
+  }
+
+  Future<Map<String, Object?>> _get(String path) async {
+    final request = http.Request('GET', Uri.parse('$baseUrl$path'))
+      ..headers['Accept'] = 'application/json';
+    final http.Response response;
+    try {
+      response = await http.Response.fromStream(
+        await _http.send(request).timeout(timeout),
+      );
+    } on TimeoutException {
+      throw const SyncApiException(
+        SyncApiErrorKind.network,
+        'The server did not answer in time',
+      );
+    } catch (error) {
+      throw SyncApiException(
+        SyncApiErrorKind.network,
+        'Server not reachable',
+        detail: '$error',
+      );
+    }
+    if (response.statusCode >= 400) {
+      throw SyncApiException.http(
+        response.statusCode,
+        'HTTP ${response.statusCode}',
+      );
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    return decoded is Map<String, Object?> ? decoded : const {};
+  }
+
+  void close() => _http.close();
+}

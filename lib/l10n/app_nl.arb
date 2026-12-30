@@ -338,7 +338,7 @@
   "syncSetupStart": "Beginnen",
   "syncStep": "Stap {step} van {total}",
   "syncServerTitle": "Verbind met je server",
-  "syncServerBody": "Voer het adres van je Sossoldi-server in, bijvoorbeeld https://sync.example.org of http://192.168.1.10:8080. Gebruik https als de server van buiten je thuisnetwerk bereikbaar is.",
+  "syncServerBody": "Voer het adres van je Sossoldi-server in, bijvoorbeeld https://sync.example.org.",
   "syncServerVerify": "Verbinding controleren",
   "syncRegisterTitle": "Maak je account aan",
   "syncLoginTitle": "Log in op je account",
@@ -374,5 +374,14 @@
   "syncDeleteAccountTitle": "Account verwijderen?",
   "syncDeleteAccountBody": "Dit kan niet ongedaan worden gemaakt. Het account, alle gesynchroniseerde gegevens en alle back-ups worden definitief van de server verwijderd en alle andere apparaten worden direct afgemeld. De gegevens op dit apparaat blijven bewaard, maar worden niet meer gesynchroniseerd.",
   "syncDeleteAccountConfirm": "Definitief verwijderen",
-  "syncAccountDeleted": "Account verwijderd"
+  "syncAccountDeleted": "Account verwijderd",
+  "syncErrorUnreachable": "De server is niet bereikbaar. Controleer het adres en of de server draait.",
+  "syncErrorNotSossoldi": "Op dit adres antwoordt geen Sossoldi-server.",
+  "syncErrorVersion": "Deze serverversie wordt niet ondersteund door de app. Werk de app of de server bij.",
+  "syncErrorInvalidAddress": "Voer een adres in dat begint met https://",
+  "syncErrorInsecureAddress": "Gebruik https:// voor een server op internet. http:// werkt alleen met een server in je lokale netwerk.",
+  "syncErrorHttpsRequired": "Gebruik een https://-adres. http:// is alleen beschikbaar in ontwikkelversies.",
+  "syncInsecureTitle": "Verbinding niet beveiligd",
+  "syncInsecureBody": "Deze server gebruikt http:// in je lokale netwerk. Je gegevens blijven versleuteld, maar iedereen op hetzelfde netwerk kan je aanmelding onderscheppen en je account gebruiken. Gebruik https:// als het kan.",
+  "syncInsecureContinue": "Toch doorgaan"
 }

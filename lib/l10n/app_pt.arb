@@ -338,7 +338,7 @@
   "syncSetupStart": "Começar",
   "syncStep": "Passo {step} de {total}",
   "syncServerTitle": "Ligue-se ao seu servidor",
-  "syncServerBody": "Introduza o endereço do seu servidor Sossoldi, por exemplo https://sync.example.org ou http://192.168.1.10:8080. Use https se o servidor for acessível fora da sua rede doméstica.",
+  "syncServerBody": "Introduza o endereço do seu servidor Sossoldi, por exemplo https://sync.example.org.",
   "syncServerVerify": "Verificar ligação",
   "syncRegisterTitle": "Crie a sua conta",
   "syncLoginTitle": "Entre na sua conta",
@@ -374,5 +374,14 @@
   "syncDeleteAccountTitle": "Eliminar a conta?",
   "syncDeleteAccountBody": "Esta ação não pode ser anulada. A conta, todos os dados sincronizados e todas as cópias serão eliminados definitivamente do servidor, e os outros dispositivos serão desligados de imediato. Os dados deste dispositivo ficam guardados, mas deixam de ser sincronizados.",
   "syncDeleteAccountConfirm": "Eliminar definitivamente",
-  "syncAccountDeleted": "Conta eliminada"
+  "syncAccountDeleted": "Conta eliminada",
+  "syncErrorUnreachable": "Não é possível alcançar o servidor. Verifique o endereço e se o servidor está a funcionar.",
+  "syncErrorNotSossoldi": "Neste endereço não responde um servidor Sossoldi.",
+  "syncErrorVersion": "Esta versão do servidor não é suportada pela app. Atualize a app ou o servidor.",
+  "syncErrorInvalidAddress": "Introduza um endereço que comece por https://",
+  "syncErrorInsecureAddress": "Use https:// para um servidor na internet. http:// só funciona com um servidor na sua rede local.",
+  "syncErrorHttpsRequired": "Use um endereço https://. http:// só está disponível nas versões de desenvolvimento.",
+  "syncInsecureTitle": "Ligação não protegida",
+  "syncInsecureBody": "Este servidor usa http:// na sua rede local. Os seus dados continuam cifrados, mas qualquer pessoa na mesma rede pode capturar o seu início de sessão e usar a sua conta. Use https:// se puder.",
+  "syncInsecureContinue": "Continuar mesmo assim"
 }

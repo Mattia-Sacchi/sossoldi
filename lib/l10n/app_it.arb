@@ -338,7 +338,7 @@
   "syncSetupStart": "Inizia",
   "syncStep": "Passaggio {step} di {total}",
   "syncServerTitle": "Collegati al tuo server",
-  "syncServerBody": "Inserisci l'indirizzo del tuo server Sossoldi, per esempio https://sync.example.org o http://192.168.1.10:8080. Usa https se il server è raggiungibile da fuori casa.",
+  "syncServerBody": "Inserisci l'indirizzo del tuo server Sossoldi, per esempio https://sync.example.org.",
   "syncServerVerify": "Verifica connessione",
   "syncRegisterTitle": "Crea il tuo account",
   "syncLoginTitle": "Accedi al tuo account",
@@ -374,5 +374,14 @@
   "syncDeleteAccountTitle": "Eliminare l'account?",
   "syncDeleteAccountBody": "Questa operazione non si può annullare. L'account, tutti i dati sincronizzati e tutti i backup verranno eliminati definitivamente dal server e ogni altro dispositivo verrà disconnesso subito. I dati su questo dispositivo restano qui, ma non verranno più sincronizzati.",
   "syncDeleteAccountConfirm": "Elimina definitivamente",
-  "syncAccountDeleted": "Account eliminato"
+  "syncAccountDeleted": "Account eliminato",
+  "syncErrorUnreachable": "Il server non è raggiungibile. Controlla l'indirizzo e che il server sia acceso.",
+  "syncErrorNotSossoldi": "A questo indirizzo non risponde un server Sossoldi.",
+  "syncErrorVersion": "Questa versione del server non è supportata dall'app. Aggiorna l'app o il server.",
+  "syncErrorInvalidAddress": "Inserisci un indirizzo che inizia con https://",
+  "syncErrorInsecureAddress": "Per un server su internet usa https://. http:// funziona solo con un server nella tua rete locale.",
+  "syncErrorHttpsRequired": "Usa un indirizzo https://. http:// è disponibile solo nelle versioni di sviluppo.",
+  "syncInsecureTitle": "Connessione non protetta",
+  "syncInsecureBody": "Questo server usa http:// nella tua rete locale. I dati restano cifrati, ma chi è sulla stessa rete può intercettare l'accesso e usare il tuo account. Usa https:// se puoi.",
+  "syncInsecureContinue": "Continua comunque"
 }

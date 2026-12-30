@@ -338,7 +338,7 @@
   "syncSetupStart": "Empezar",
   "syncStep": "Paso {step} de {total}",
   "syncServerTitle": "Conéctate a tu servidor",
-  "syncServerBody": "Introduce la dirección de tu servidor de Sossoldi, por ejemplo https://sync.example.org o http://192.168.1.10:8080. Usa https si el servidor es accesible desde fuera de tu red doméstica.",
+  "syncServerBody": "Introduce la dirección de tu servidor de Sossoldi, por ejemplo https://sync.example.org.",
   "syncServerVerify": "Verificar conexión",
   "syncRegisterTitle": "Crea tu cuenta",
   "syncLoginTitle": "Inicia sesión en tu cuenta",
@@ -374,5 +374,14 @@
   "syncDeleteAccountTitle": "¿Eliminar la cuenta?",
   "syncDeleteAccountBody": "Esta acción no se puede deshacer. La cuenta, todos los datos sincronizados y todas las copias se eliminarán definitivamente del servidor, y los demás dispositivos se desconectarán de inmediato. Los datos de este dispositivo se conservan, pero ya no se sincronizarán.",
   "syncDeleteAccountConfirm": "Eliminar definitivamente",
-  "syncAccountDeleted": "Cuenta eliminada"
+  "syncAccountDeleted": "Cuenta eliminada",
+  "syncErrorUnreachable": "No se puede acceder al servidor. Comprueba la dirección y que el servidor esté en marcha.",
+  "syncErrorNotSossoldi": "En esta dirección no responde un servidor de Sossoldi.",
+  "syncErrorVersion": "La app no admite esta versión del servidor. Actualiza la app o el servidor.",
+  "syncErrorInvalidAddress": "Introduce una dirección que empiece por https://",
+  "syncErrorInsecureAddress": "Usa https:// para un servidor en internet. http:// solo funciona con un servidor en tu red local.",
+  "syncErrorHttpsRequired": "Usa una dirección https://. http:// solo está disponible en las versiones de desarrollo.",
+  "syncInsecureTitle": "Conexión no protegida",
+  "syncInsecureBody": "Este servidor usa http:// en tu red local. Tus datos siguen cifrados, pero cualquiera en la misma red puede capturar tu inicio de sesión y usar tu cuenta. Usa https:// si puedes.",
+  "syncInsecureContinue": "Continuar de todos modos"
 }
