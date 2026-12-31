@@ -381,6 +381,13 @@
   "syncErrorInvalidAddress": "Inserisci un indirizzo che inizia con https://",
   "syncErrorInsecureAddress": "Per un server su internet usa https://. http:// funziona solo con un server nella tua rete locale.",
   "syncErrorHttpsRequired": "Usa un indirizzo https://. http:// è disponibile solo nelle versioni di sviluppo.",
+  "syncFieldRequired": "Obbligatorio",
+  "syncUsernameLength": "Tra 3 e 64 caratteri",
+  "syncPasswordTooShort": "Almeno 10 caratteri",
+  "syncPasswordMismatch": "Le password non coincidono",
+  "syncErrorRegistrationClosed": "Questo server non accetta nuovi account",
+  "syncErrorUsernameTaken": "Questo nome utente è già in uso",
+  "syncErrorTooManyAttempts": "Troppi tentativi. Riprova tra qualche minuto.",
   "syncInsecureTitle": "Connessione non protetta",
   "syncInsecureBody": "Questo server usa http:// nella tua rete locale. I dati restano cifrati, ma chi è sulla stessa rete può intercettare l'accesso e usare il tuo account. Usa https:// se puoi.",
   "syncInsecureContinue": "Continua comunque"
