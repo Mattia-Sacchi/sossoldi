@@ -5,10 +5,14 @@ import '../../../l10n/app_localizations.dart';
 import '../../../ui/device.dart';
 import 'sync_setup_scaffold.dart';
 
-const String _sampleRecoveryCode = 'ABCD-EFGH-IJKL-MNOP\nQRST-UVWX-YZ23-4567';
-
 class SyncRecoveryPage extends StatelessWidget {
-  const SyncRecoveryPage({super.key, required this.onConfirm});
+  const SyncRecoveryPage({
+    super.key,
+    required this.recoveryCode,
+    required this.onConfirm,
+  });
+
+  final String recoveryCode;
 
   final VoidCallback onConfirm;
 
@@ -39,10 +43,10 @@ class SyncRecoveryPage extends StatelessWidget {
           SyncSetupCard(
             child: Column(
               children: [
-                const SelectableText(
-                  _sampleRecoveryCode,
+                SelectableText(
+                  recoveryCode,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontFamily: 'monospace',
                     fontSize: 18,
                     height: 1.6,
@@ -50,9 +54,8 @@ class SyncRecoveryPage extends StatelessWidget {
                 ),
                 const SizedBox(height: Sizes.sm),
                 TextButton.icon(
-                  onPressed: () => Clipboard.setData(
-                    const ClipboardData(text: _sampleRecoveryCode),
-                  ),
+                  onPressed: () =>
+                      Clipboard.setData(ClipboardData(text: recoveryCode)),
                   icon: const Icon(Icons.copy, size: 18),
                   label: Text(l10n.syncCopy),
                 ),

@@ -460,6 +460,13 @@
   "syncErrorInvalidAddress": "Enter an address starting with https://",
   "syncErrorInsecureAddress": "Use https:// for a server on the internet. http:// works only for a server on your local network.",
   "syncErrorHttpsRequired": "Use an https:// address. http:// is available only in development builds.",
+  "syncFieldRequired": "Required",
+  "syncUsernameLength": "Between 3 and 64 characters",
+  "syncPasswordTooShort": "At least 10 characters",
+  "syncPasswordMismatch": "The passwords do not match",
+  "syncErrorRegistrationClosed": "This server does not accept new accounts",
+  "syncErrorUsernameTaken": "This username is already taken",
+  "syncErrorTooManyAttempts": "Too many attempts. Try again in a few minutes.",
   "syncInsecureTitle": "Connection not protected",
   "syncInsecureBody": "This server uses http:// on your local network. Your data stays encrypted, but anyone on the same network can capture your sign-in and use your account. Use https:// if you can.",
   "syncInsecureContinue": "Continue anyway"

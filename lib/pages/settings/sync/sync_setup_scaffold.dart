@@ -8,6 +8,12 @@ typedef SyncSetupDone = void Function(String username, String serverUrl);
 
 const int syncSetupSteps = 3;
 
+// Same username limits as the server. The password never reaches the
+// server, so only the app can check its length.
+const int syncMinUsernameLength = 3;
+const int syncMaxUsernameLength = 64;
+const int syncMinPasswordLength = 10;
+
 class SyncSetupScaffold extends StatelessWidget {
   const SyncSetupScaffold({
     super.key,

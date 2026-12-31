@@ -11,3 +11,15 @@ String syncServerErrorText(AppLocalizations l10n, Object error) {
   if (error.isInvalidAddress) return l10n.syncErrorInvalidAddress;
   return l10n.errorOccurred(error.detail ?? error.title);
 }
+
+String syncRegisterErrorText(AppLocalizations l10n, Object error) {
+  if (error is! SyncApiException || error.status == null) {
+    return syncServerErrorText(l10n, error);
+  }
+  return switch (error.status) {
+    403 => l10n.syncErrorRegistrationClosed,
+    409 => l10n.syncErrorUsernameTaken,
+    429 => l10n.syncErrorTooManyAttempts,
+    _ => syncServerErrorText(l10n, error),
+  };
+}
