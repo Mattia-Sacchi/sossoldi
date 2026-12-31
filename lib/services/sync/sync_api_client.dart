@@ -5,6 +5,8 @@ import 'dart:io' show InternetAddress, InternetAddressType;
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:http/http.dart' as http;
 
+import 'sync_secret_store.dart';
+
 enum SyncApiErrorKind {
   network,
   notSossoldi,
@@ -56,14 +58,30 @@ class SyncServerInfo {
   final bool registrationOpen;
 }
 
+class TokenResponse {
+  TokenResponse.fromJson(Map<String, Object?> json)
+    : accessToken = json['accessToken'] as String,
+      refreshToken = json['refreshToken'] as String,
+      deviceId = json['deviceId'] as String,
+      userId = json['userId'] as String;
+
+  final String accessToken;
+  final String refreshToken;
+  final String deviceId;
+  final String userId;
+}
+
 class SyncApiClient {
   SyncApiClient({
     required this.baseUrl,
+    required SyncSecretStore secrets,
     http.Client? httpClient,
     this.timeout = const Duration(seconds: 30),
-  }) : _http = httpClient ?? http.Client();
+  }) : _secrets = secrets,
+       _http = httpClient ?? http.Client();
 
   final String baseUrl;
+  final SyncSecretStore _secrets;
   final http.Client _http;
   final Duration timeout;
 
@@ -126,7 +144,7 @@ class SyncApiClient {
   Future<SyncServerInfo> health() async {
     final Map<String, Object?> body;
     try {
-      body = await _get('/healthz');
+      body = await _send('GET', '/healthz');
     } on FormatException {
       throw const SyncApiException(
         SyncApiErrorKind.notSossoldi,
@@ -160,9 +178,49 @@ class SyncApiClient {
     return info;
   }
 
-  Future<Map<String, Object?>> _get(String path) async {
-    final request = http.Request('GET', Uri.parse('$baseUrl$path'))
+  Future<TokenResponse> register({
+    required String username,
+    required String authKey,
+    required Map<String, Object?> kdf,
+    required List<Map<String, Object?>> wrappedKeys,
+    required String deviceName,
+    required String platform,
+  }) async {
+    final tokens = TokenResponse.fromJson(
+      await _send(
+        'POST',
+        '/v1/auth/register',
+        body: {
+          'username': username,
+          'authKey': authKey,
+          'kdf': kdf,
+          'wrappedKeys': wrappedKeys,
+          'deviceName': deviceName,
+          'platform': platform,
+        },
+      ),
+    );
+    await _storeTokens(tokens);
+    return tokens;
+  }
+
+  Future<void> _storeTokens(TokenResponse tokens) async {
+    await _secrets.write(SyncSecretKeys.accessToken, tokens.accessToken);
+    await _secrets.write(SyncSecretKeys.refreshToken, tokens.refreshToken);
+    await _secrets.write(SyncSecretKeys.userId, tokens.userId);
+  }
+
+  Future<Map<String, Object?>> _send(
+    String method,
+    String path, {
+    Object? body,
+  }) async {
+    final request = http.Request(method, Uri.parse('$baseUrl$path'))
       ..headers['Accept'] = 'application/json';
+    if (body != null) {
+      request.headers['Content-Type'] = 'application/json';
+      request.body = jsonEncode(body);
+    }
     final http.Response response;
     try {
       response = await http.Response.fromStream(
@@ -181,11 +239,16 @@ class SyncApiClient {
       );
     }
     if (response.statusCode >= 400) {
-      throw SyncApiException.http(
-        response.statusCode,
-        'HTTP ${response.statusCode}',
-      );
+      String title = 'HTTP ${response.statusCode}';
+      String? detail;
+      try {
+        final problem = jsonDecode(response.body) as Map<String, Object?>;
+        title = (problem['title'] as String?) ?? title;
+        detail = problem['detail'] as String?;
+      } catch (_) {}
+      throw SyncApiException.http(response.statusCode, title, detail);
     }
+    if (response.body.isEmpty) return const {};
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     return decoded is Map<String, Object?> ? decoded : const {};
   }

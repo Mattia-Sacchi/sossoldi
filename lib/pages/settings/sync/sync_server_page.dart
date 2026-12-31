@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../providers/sync_provider.dart';
 import '../../../services/sync/sync_api_client.dart';
 import '../../../ui/device.dart';
 import 'sync_errors.dart';
@@ -8,16 +10,16 @@ import 'sync_login_page.dart';
 import 'sync_register_page.dart';
 import 'sync_setup_scaffold.dart';
 
-class SyncServerPage extends StatefulWidget {
+class SyncServerPage extends ConsumerStatefulWidget {
   const SyncServerPage({super.key, required this.onDone});
 
   final SyncSetupDone onDone;
 
   @override
-  State<SyncServerPage> createState() => _SyncServerPageState();
+  ConsumerState<SyncServerPage> createState() => _SyncServerPageState();
 }
 
-class _SyncServerPageState extends State<SyncServerPage> {
+class _SyncServerPageState extends ConsumerState<SyncServerPage> {
   final _url = TextEditingController();
   bool _busy = false;
   String? _error;
@@ -37,13 +39,7 @@ class _SyncServerPageState extends State<SyncServerPage> {
     });
     try {
       final url = SyncApiClient.normalizeBaseUrl(_url.text);
-      final client = SyncApiClient(baseUrl: url);
-      final SyncServerInfo info;
-      try {
-        info = await client.health();
-      } finally {
-        client.close();
-      }
+      final info = await ref.read(syncServiceProvider).checkServer(url);
       if (!mounted) return;
       if (SyncApiClient.isPlainHttp(url) && !await _acceptPlainHttp()) return;
       if (!mounted) return;
