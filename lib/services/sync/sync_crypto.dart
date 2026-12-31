@@ -29,6 +29,29 @@ class KdfParams {
     salt: SyncCrypto.randomBytes(16),
   );
 
+  factory KdfParams.fromJson(Map<String, Object?> json) {
+    if (json['alg'] != 'argon2id') {
+      throw const SyncCryptoException('Unsupported key derivation');
+    }
+    final params = KdfParams(
+      memoryKiB: json['memoryKiB'] as int,
+      iterations: json['iterations'] as int,
+      parallelism: json['parallelism'] as int,
+      salt: base64.decode(json['salt'] as String),
+    );
+    // Refuse parameters a malicious server could use to weaken the keys
+    if (params.memoryKiB < 8192 ||
+        params.memoryKiB > 1048576 ||
+        params.iterations < 1 ||
+        params.iterations > 10 ||
+        params.parallelism < 1 ||
+        params.parallelism > 4 ||
+        params.salt.length != 16) {
+      throw const SyncCryptoException('Key derivation parameters out of range');
+    }
+    return params;
+  }
+
   final int memoryKiB;
   final int iterations;
   final int parallelism;
@@ -110,6 +133,24 @@ class SyncCrypto {
     return Uint8List.fromList([_version, ...nonce, ...body]);
   }
 
+  static Uint8List open(Uint8List key, Uint8List sealed, String aad) {
+    _checkKey(key);
+    if (sealed.length < 1 + _nonceLength + 16 || sealed[0] != _version) {
+      throw const SyncCryptoException('Unknown ciphertext format');
+    }
+    final nonce = sealed.sublist(1, 1 + _nonceLength);
+    final cipher = GCMBlockCipher(AESEngine())
+      ..init(
+        false,
+        AEADParameters(KeyParameter(key), 128, nonce, utf8.encode(aad)),
+      );
+    try {
+      return cipher.process(sealed.sublist(1 + _nonceLength));
+    } on InvalidCipherTextException {
+      throw const SyncCryptoException('Decryption failed');
+    }
+  }
+
   static String _keyAad(String keyId) => 'sossoldi:key:v1:$keyId';
 
   static Uint8List wrapDataKey(
@@ -117,6 +158,16 @@ class SyncCrypto {
     Uint8List dataKey,
     String keyId,
   ) => seal(wrappingKey, dataKey, _keyAad(keyId));
+
+  static Uint8List unwrapDataKey(
+    Uint8List wrappingKey,
+    Uint8List wrapped,
+    String keyId,
+  ) {
+    final key = open(wrappingKey, wrapped, _keyAad(keyId));
+    _checkKey(key);
+    return key;
+  }
 
   static void _checkKey(Uint8List key) {
     if (key.length != keyLength) {

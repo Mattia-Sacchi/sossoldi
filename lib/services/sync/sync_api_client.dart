@@ -144,7 +144,7 @@ class SyncApiClient {
   Future<SyncServerInfo> health() async {
     final Map<String, Object?> body;
     try {
-      body = await _send('GET', '/healthz');
+      body = await _send('GET', '/healthz', authenticated: false);
     } on FormatException {
       throw const SyncApiException(
         SyncApiErrorKind.notSossoldi,
@@ -198,11 +198,53 @@ class SyncApiClient {
           'deviceName': deviceName,
           'platform': platform,
         },
+        authenticated: false,
       ),
     );
     await _storeTokens(tokens);
     return tokens;
   }
+
+  Future<Map<String, Object?>> prelogin(String username) async {
+    final body = await _send(
+      'GET',
+      '/v1/auth/prelogin',
+      query: {'username': username},
+      authenticated: false,
+    );
+    return body['kdf'] as Map<String, Object?>;
+  }
+
+  Future<TokenResponse> login({
+    required String username,
+    required String authKey,
+    required String deviceName,
+    required String platform,
+  }) async {
+    final tokens = TokenResponse.fromJson(
+      await _send(
+        'POST',
+        '/v1/auth/login',
+        body: {
+          'username': username,
+          'authKey': authKey,
+          'deviceName': deviceName,
+          'platform': platform,
+        },
+        authenticated: false,
+      ),
+    );
+    await _storeTokens(tokens);
+    return tokens;
+  }
+
+  Future<void> logout() async {
+    await _send('POST', '/v1/auth/logout');
+  }
+
+  Future<List<Map<String, Object?>>> getKeys() async =>
+      ((await _send('GET', '/v1/keys'))['keys'] as List)
+          .cast<Map<String, Object?>>();
 
   Future<void> _storeTokens(TokenResponse tokens) async {
     await _secrets.write(SyncSecretKeys.accessToken, tokens.accessToken);
@@ -213,13 +255,23 @@ class SyncApiClient {
   Future<Map<String, Object?>> _send(
     String method,
     String path, {
+    Map<String, String>? query,
     Object? body,
+    bool authenticated = true,
   }) async {
-    final request = http.Request(method, Uri.parse('$baseUrl$path'))
+    final uri = Uri.parse('$baseUrl$path').replace(queryParameters: query);
+    final request = http.Request(method, uri)
       ..headers['Accept'] = 'application/json';
     if (body != null) {
       request.headers['Content-Type'] = 'application/json';
       request.body = jsonEncode(body);
+    }
+    if (authenticated) {
+      final token = await _secrets.read(SyncSecretKeys.accessToken);
+      if (token == null) {
+        throw const SyncApiException.http(401, 'Not logged in');
+      }
+      request.headers['Authorization'] = 'Bearer $token';
     }
     final http.Response response;
     try {
